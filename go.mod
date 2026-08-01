@@ -3,7 +3,7 @@ module github.com/sonix-network/unwedge
 go 1.25.0
 
 require (
-	github.com/gosnmp/gosnmp v1.43.2
+	github.com/gosnmp/gosnmp v1.44.0
 	github.com/pin/tftp/v3 v3.2.0
 	go.bug.st/serial v1.7.1
 	golang.org/x/crypto v0.53.0
