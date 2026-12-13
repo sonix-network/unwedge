@@ -80,10 +80,6 @@ Because the `uses:` step exits non-zero on a bad boot, a failing smoke test fail
 the job. Make the release-publishing job `needs: smoke-test` so a bad boot blocks
 the release.
 
-Set `direct: "true"` when the runner can reach the controller directly and uses
-an HTTP proxy for other traffic. This bypasses the proxy for the smoke-test
-command, including when DNS SRV discovery selects a different address.
-
 ## Required repository secrets (on the openwrt repo)
 
 | Secret                     | Purpose                                            |

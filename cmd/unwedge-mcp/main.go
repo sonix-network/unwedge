@@ -66,7 +66,7 @@ func run() error {
 
 	cl, err := client.Dial(client.Options{
 		Address: dialAddr, NoTLS: *noTLS, CAFile: *ca, CertFile: *cert, KeyFile: *key,
-		ServerName: sni, Insecure: *insecure,
+		ServerName: sni, SRVName: resolvedName, Insecure: *insecure,
 	})
 	if err != nil {
 		return err

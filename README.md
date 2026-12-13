@@ -170,6 +170,10 @@ wildcard such as `*.sonix.network` is convenient). If no SRV record exists the
 client falls back to the default port `7777`; an explicit `host:port`, an IP
 address, or `no_srv: true` skips the lookup entirely.
 
+`NO_PROXY` can match either the device name or the resolved controller address.
+For a port-specific exception on the device name, use the port advertised by
+its SRV record.
+
 ```yaml
 # ~/.config/unwedge/config.yaml
 addr: dut1.sonix.network   # SRV-resolved; or "host:7777" to dial directly

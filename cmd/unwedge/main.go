@@ -112,7 +112,7 @@ func realMain() int {
 
 	cl, err := client.Dial(client.Options{
 		Address: dialAddr, NoTLS: *noTLS, CAFile: *ca, CertFile: *cert, KeyFile: *key,
-		ServerName: sni, Insecure: *insecureSkip,
+		ServerName: sni, SRVName: resolvedName, Insecure: *insecureSkip,
 	})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
