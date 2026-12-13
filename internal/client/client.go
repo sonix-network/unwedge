@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sync"
@@ -29,6 +31,8 @@ const sessionMetadataKey = "unwedge-session-id"
 type Options struct {
 	// Address is the daemon's host:port.
 	Address string
+	// SRVName is the original device name when SRV discovery changed the host.
+	SRVName string
 	// NoTLS dials without transport security (local/testing only).
 	NoTLS bool
 	// TLS client options (CA, optional client cert for mTLS, server name).
@@ -88,6 +92,8 @@ func Dial(o Options) (*Client, error) {
 	var dialOpts []grpc.DialOption
 	if o.Dialer != nil {
 		dialOpts = append(dialOpts, grpc.WithContextDialer(o.Dialer))
+	} else if bypassProxyForSRVName(o.SRVName, o.Address) {
+		dialOpts = append(dialOpts, grpc.WithNoProxy())
 	}
 	var dialOpt grpc.DialOption
 	if o.NoTLS || o.Dialer != nil {
@@ -118,6 +124,23 @@ func Dial(o Options) (*Client, error) {
 	c.conn = conn
 	c.API = unwedgev1.NewUnwedgeClient(conn)
 	return c, nil
+}
+
+// gRPC checks the dial address against NO_PROXY. Check the original device name
+// too so an exception follows it through SRV discovery.
+func bypassProxyForSRVName(name, address string) bool {
+	if name == "" {
+		return false
+	}
+	_, port, err := net.SplitHostPort(address)
+	if err != nil {
+		return false
+	}
+	proxy, err := http.ProxyFromEnvironment(&http.Request{URL: &url.URL{
+		Scheme: "https",
+		Host:   net.JoinHostPort(name, port),
+	}})
+	return err == nil && proxy == nil
 }
 
 // Session is a snapshot of an acquired hardware lock.
